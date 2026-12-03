@@ -47,11 +47,37 @@ if (typeof document !== 'undefined') {
       tooEarly: 'Datum putovanja je prije nego što vakcina počinje da važi. Izaberite kasniji datum.',
       between: 'između', and: 'i',
     },
+    de: {
+      validFrom: 'Impfung gültig für die Reise ab', minAge: 'Frühestmögliche Reise (Alter)', cert: 'Termin für das Gesundheitszeugnis',
+      worm: 'Bandwurmbehandlung (Hund)', none: 'Tragen Sie links die Daten ein, um Ihren Plan zu sehen.',
+      young: 'Die Tollwutimpfung wurde vor der 12. Lebenswoche gegeben – sie zählt nicht für die Reise. Bitte sprechen Sie uns an.',
+      chipAfter: 'Der Mikrochip wurde nach der Impfung gesetzt – die Impfung muss nach dem Chippen wiederholt werden.',
+      tooEarly: 'Ihr Reisedatum liegt vor dem Gültigkeitsbeginn der Impfung. Bitte wählen Sie ein späteres Datum.',
+      between: 'zwischen', and: 'und',
+    },
+    ru: {
+      validFrom: 'Прививка действительна для поездки с', minAge: 'Самая ранняя поездка (возраст)', cert: 'Приём для оформления сертификата',
+      worm: 'Обработка от ленточных глистов (собака)', none: 'Введите даты слева, чтобы увидеть план.',
+      young: 'Прививка от бешенства сделана до 12 недель – для поездки она не засчитывается. Пожалуйста, обратитесь к нам.',
+      chipAfter: 'Микрочип установлен после прививки – прививку нужно повторить после чипирования.',
+      tooEarly: 'Дата поездки раньше, чем прививка начинает действовать. Выберите более позднюю дату.',
+      between: 'между', and: 'и',
+    },
+    tr: {
+      validFrom: 'Aşının seyahat için geçerli olduğu tarih', minAge: 'En erken seyahat (yaş)', cert: 'Sertifika randevusu',
+      worm: 'Tenya tedavisi (köpek)', none: 'Planınızı görmek için soldaki tarihleri girin.',
+      young: 'Kuduz aşısı 12 haftalıktan önce yapılmış – seyahat için geçerli değil. Lütfen bize danışın.',
+      chipAfter: 'Mikroçip aşıdan sonra takılmış – aşı çipten sonra tekrarlanmalı.',
+      tooEarly: 'Seyahat tarihiniz aşının geçerli olduğu tarihten önce. Lütfen daha geç bir tarih seçin.',
+      between: '', and: 'ile', after: 'arasında',
+    },
   };
-  const t = T[document.documentElement.lang] || T.en;
+  const lang = document.documentElement.lang;
+  const t = T[lang] || T.en;
   const f = document.getElementById('travel-form');
   const box = document.getElementById('plan-out');
-  const fmt = (d) => d.toLocaleDateString(document.documentElement.lang === 'cnr' ? 'sr-Latn-ME' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const fmt = (d) => d.toLocaleDateString({ cnr: 'sr-Latn-ME', de: 'de-DE', ru: 'ru-RU', tr: 'tr-TR' }[lang] || 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const range = (a, b) => `${t.between} ${fmt(a)} ${t.and} ${fmt(b)} ${t.after || ''}`.trim();
   const val = (n) => { const v = f.elements[n]?.value; return v ? new Date(v + 'T12:00') : null; };
 
   const render = () => {
@@ -60,8 +86,8 @@ if (typeof document !== 'undefined') {
     const rows = [];
     if (p.validFrom) rows.push([t.validFrom, fmt(p.validFrom)]);
     if (p.minAge) rows.push([t.minAge, fmt(p.minAge)]);
-    if (p.certFrom) rows.push([t.cert, `${t.between} ${fmt(p.certFrom)} ${t.and} ${fmt(p.certTo)}`]);
-    if (p.wormFrom) rows.push([t.worm, `${t.between} ${fmt(p.wormFrom)} ${t.and} ${fmt(p.wormTo)}`]);
+    if (p.certFrom) rows.push([t.cert, range(p.certFrom, p.certTo)]);
+    if (p.wormFrom) rows.push([t.worm, range(p.wormFrom, p.wormTo)]);
     box.replaceChildren();
     for (const w of p.warnings) box.insertAdjacentHTML('beforeend', `<p class="warn">⚠ ${t[w]}</p>`);
     if (!rows.length) { box.insertAdjacentHTML('beforeend', `<p>${t.none}</p>`); return; }
